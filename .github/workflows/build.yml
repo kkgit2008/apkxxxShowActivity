@@ -1,12 +1,9 @@
 name: Android Build with SHA256
 
-#支持在子目录构建，需修改后面的代码
-
 on:
-  push:
-    #branches: [ "main","master","dev","release" ]
-  workflow_dispatch:
-
+#  push:
+#    #branches: [ "main","master" ]
+  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -34,14 +31,12 @@ jobs:
 
       - name: Build APKs
         id: build
-        #working-directory: android  #android为子目录路径，需修改为您需要的路径
         run: |
           if [ ! -f "gradlew" ]; then gradle wrapper; fi
           chmod +x gradlew
           ./gradlew assembleDebug assembleRelease
 
       - name: Generate SHA256 checksums
-        #working-directory: android  #android为子目录路径，需修改为您需要的路径
         run: |
           find . -name '*.apk' | while read apk; do
             sha256sum "$apk" > "${apk}.sha256"
@@ -56,8 +51,4 @@ jobs:
             app/build/outputs/apk/debug/*.sha256
             app/build/outputs/apk/release/*.apk
             app/build/outputs/apk/release/*.sha256
-            #android为子目录路径，需修改为您需要的路径
-            #android/app/build/outputs/apk/debug/*.apk
-            #android/app/build/outputs/apk/debug/*.sha256
-            #android/app/build/outputs/apk/release/*.apk
-            #android/app/build/outputs/apk/release/*.sha256
+
